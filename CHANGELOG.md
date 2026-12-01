@@ -1,3 +1,6 @@
+## 1.3.5
+- Fixed sky shaking on 1.8.9
+
 ## 1.3.4
 - Updated to OneConfig 1.8.0
 - The time override now only changes what you see, so mods that need the real time (like some SkyBlock mods) keep working
