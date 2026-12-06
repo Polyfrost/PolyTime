@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 1.3.5
 - Fixed sky shaking on 1.8.9
 
