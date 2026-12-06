@@ -36,7 +36,7 @@ public class Mixin_FixMoonPhases {
         }
     }
     //?} else {
-    /*@WrapOperation(method = /^? if 1.21.10 {^/ /^"extractRenderState" ^//^?} elif >= 1.21.4 {^/ "method_62215" /^?} else {^/ /^"renderSky" ^//^?}^/ , at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMoonPhase()I"))
+    /*@WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMoonPhase()I"))
     private int polyweather$fixMoonPhase(ClientLevel instance, Operation<Integer> original) {
         if (PolyTimeConfig.isEnabled() && PolyTimeConfig.getMoonPhaseOverride() >= 0) {
             return PolyTimeConfig.getMoonPhaseOverride();
