@@ -1,6 +1,9 @@
 package org.polyfrost.polytime.client
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
+//? if >= 1.21.11 {
+import net.minecraft.client.Minecraft
+//?}
 import org.polyfrost.polytime.client.realtime.RealTimeHandler
 import org.polyfrost.polytime.realTimeToGameTime
 
@@ -26,12 +29,21 @@ object PolyTimeClient {
     @JvmStatic
     fun overriding(original: Operation<Void>, vararg args: Any?) {
         val previous = overriding
+        val flips = !previous && PolyTimeConfig.isEnabled
         overriding = true
+        if (flips) invalidateTimeCaches()
         try {
             original.call(*args)
         } finally {
             overriding = previous
+            if (flips) invalidateTimeCaches()
         }
+    }
+
+    private fun invalidateTimeCaches() {
+        //? if >= 1.21.11 {
+        Minecraft.getInstance().level?.environmentAttributes()?.invalidateTickCache()
+        //?}
     }
 
     @JvmStatic
