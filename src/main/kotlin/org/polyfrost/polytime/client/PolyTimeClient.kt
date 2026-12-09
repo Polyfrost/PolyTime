@@ -12,7 +12,7 @@ object PolyTimeClient {
         } else if (PolyTimeConfig.fastTime) {
             (System.currentTimeMillis() * 0.02 * PolyTimeConfig.fastSpeed % 24000).toLong()
         } else {
-            PolyTimeConfig.time.realTimeToGameTime()
+            Math.floorMod(Math.round(PolyTimeConfig.time), 24000).toLong()
         }
 
     const val NO_TIME = -1L

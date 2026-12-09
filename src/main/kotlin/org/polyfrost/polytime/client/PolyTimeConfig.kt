@@ -6,6 +6,7 @@ import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.annotations.Checkbox
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
+import org.polyfrost.oneconfig.api.config.v1.annotations.RadioButton
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
@@ -51,9 +52,19 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     @Slider(
         title = "Time",
-        min = 0f, max = 24f, step = 0.5f
+        description = "Drag in 30-tick steps from -1300 to 22700",
+        min = -1300f, max = 22700f, step = 30f
     )
-    var time = 12f
+    var time = -1300f
+        set(value) {
+            field = Math.round(value.coerceIn(-1300f, 22700f)).toFloat()
+        }
+
+    @RadioButton(
+        title = "PRESETS",
+        options = ["SUNRISE", "DAY", "SUNSET", "NIGHT"],
+    )
+    private var presets = -1
 
     @Checkbox(
         title = "Fast Time",
@@ -89,13 +100,15 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     init {
         eventHandler { _: TickEvent.End ->
-            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
+            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 0.02f).coerceIn(-1300f, 22700f)
         }
 
         addDependency("moonPhase", "IRL Lunar Phase") { if (irlLunarPhases) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addDependency("time", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("time", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("presets", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("presets", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastTime", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastSpeed", "fastTime")
 
@@ -106,6 +119,19 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         addCallback<Boolean>("isIrlTime") { enabled ->
             if (enabled) RealTimeHandler.populateTime()
             false
+        }
+
+        addCallback<Int>("presets") { preset ->
+            val ticks = when (preset) {
+                0 -> -560f
+                1 -> 3020f
+                2 -> 12880f
+                3 -> 14810f
+                else -> null
+            }
+            if (ticks != null) getProperty("time").setAs(ticks)
+            // Treat presets as actions, allowing the same preset to be selected again.
+            true
         }
     }
 }
