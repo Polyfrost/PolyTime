@@ -30,12 +30,12 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     ) @JvmStatic var isEnabled = false
 
     @Checkbox(
-        title = "Use IRL time",
+        title = "Use real-world time",
     ) @JvmStatic
     var isIrlTime = false
 
     @Checkbox(
-        title = "Use IRL lunar phase",
+        title = "Use real-world moon phase",
     ) @JvmStatic
     var irlLunarPhases = false
 
@@ -50,7 +50,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         get() = if (irlLunarPhases) RealTimeHandler.currentLunarPhase else moonPhase - 1
 
     @Slider(
-        title = "Time",
+        title = "Time (hour)",
         min = 0f, max = 24f, step = 0.5f
     )
     var time = 12f
@@ -61,7 +61,8 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     var fastTime = false
 
     @Slider(
-        title = "Speed",
+        title = "Time Speed (×)",
+        description = "How many times faster than normal the day goes.",
         min = 0.1f, max = 100f, step = 0.1f
     )
     var fastSpeed = 10f
@@ -92,16 +93,16 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
             if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
         }
 
-        addDependency("moonPhase", "IRL Lunar Phase") { if (irlLunarPhases) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("moonPhase", "Real-World Moon Phase") { if (irlLunarPhases) Property.Display.DISABLED else Property.Display.SHOWN }
 
-        addDependency("time", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("time", "Real-World Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("time", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
-        addDependency("fastTime", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("fastTime", "Real-World Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastSpeed", "fastTime")
 
-        addDependency("forwardKeyBind", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
-        addDependency("backwardKeybind", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
-        addDependency("keybindSpeed", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("forwardKeyBind", "Real-World Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("backwardKeybind", "Real-World Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("keybindSpeed", "Real-World Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addCallback<Boolean>("isIrlTime") { enabled ->
             if (enabled) RealTimeHandler.populateTime()
