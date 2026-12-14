@@ -155,7 +155,7 @@ object RealTimeHandler {
             Minecraft.getInstance().execute {
                 Notifications.error(
                     "PolyTime",
-                    "Couldn't get your location for IRL time. Using server time until it works, retrying every ${TIME_UPDATE_RETRY_INTERVAL_MS / 1000}s."
+                    "Couldn't get your location for real-world time. Using server time until it works, retrying every ${TIME_UPDATE_RETRY_INTERVAL_MS / 1000}s."
                 )
             }
         }
