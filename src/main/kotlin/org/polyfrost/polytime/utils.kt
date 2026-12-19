@@ -1,6 +1,7 @@
 package org.polyfrost.polytime
 
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import kotlin.math.roundToLong
 
 val irlTime: Float

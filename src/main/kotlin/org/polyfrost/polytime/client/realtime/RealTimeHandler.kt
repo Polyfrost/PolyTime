@@ -72,15 +72,15 @@ object RealTimeHandler {
                 else -> {
                     fun Float.calculateMappedTime(periodStart: Float, periodEnd: Float, gameStart: Float, gameEnd: Float): Float {
                         var current = this
-                        var periodEnd = periodEnd
-                        var gameEnd = gameEnd
-                        if (periodEnd < periodStart || gameEnd < gameStart) {
-                            periodEnd += 24f
-                            gameEnd += 24f
+                        var periodEndWrapped = periodEnd
+                        var gameEndWrapped = gameEnd
+                        if (periodEndWrapped < periodStart || gameEndWrapped < gameStart) {
+                            periodEndWrapped += 24f
+                            gameEndWrapped += 24f
                             if (current < periodStart) current += 24f
                         }
 
-                        return map(current, periodStart, periodEnd, gameStart, gameEnd)
+                        return map(current, periodStart, periodEndWrapped, gameStart, gameEndWrapped)
                     }
 
                     val irlTime = irlTime

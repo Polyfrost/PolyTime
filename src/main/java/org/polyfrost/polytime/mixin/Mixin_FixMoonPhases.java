@@ -31,13 +31,15 @@ public class Mixin_FixMoonPhases {
     //? if >= 1.21.11 {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void polytime$fixMoonPhase(ClientLevel level, float partialTicks, Camera camera, SkyRenderState state, CallbackInfo ci) {
-        if (PolyTimeConfig.isEnabled() && PolyTimeConfig.getMoonPhaseOverride() >= 0) {
-            state.moonPhase = MoonPhase.values()[PolyTimeConfig.getMoonPhaseOverride()];
+        int override = PolyTimeConfig.isEnabled() ? PolyTimeConfig.getMoonPhaseOverride() : -1;
+        if (override < 0) return;
+        for (MoonPhase phase : MoonPhase.values()) {
+            if (phase.index() == override) state.moonPhase = phase;
         }
     }
     //?} else {
     /*@WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMoonPhase()I"))
-    private int polyweather$fixMoonPhase(ClientLevel instance, Operation<Integer> original) {
+    private int polytime$inline$fixMoonPhase(ClientLevel instance, Operation<Integer> original) {
         if (PolyTimeConfig.isEnabled() && PolyTimeConfig.getMoonPhaseOverride() >= 0) {
             return PolyTimeConfig.getMoonPhaseOverride();
         }

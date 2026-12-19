@@ -19,10 +19,4 @@ public class Mixin_ClientClockManager {
         return PolyTimeClient.getShouldOverride() ? PolyTimeClient.adjustTicks(ticks) : ticks;
     }
 }
-//?} else {
-/*import net.minecraft.SharedConstants;
-import org.spongepowered.asm.mixin.Mixin;
-
-@Mixin(SharedConstants.class)
-public class Mixin_ClientClockManager {}
-*///?}
+//?}
