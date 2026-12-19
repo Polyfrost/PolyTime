@@ -1,6 +1,6 @@
 package org.polyfrost.polytime
 
-import java.util.*
+import java.util.Calendar
 
 val irlTime: Float
     get() {

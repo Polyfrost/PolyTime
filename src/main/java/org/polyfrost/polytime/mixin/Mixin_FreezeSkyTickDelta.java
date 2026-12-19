@@ -18,10 +18,4 @@ public abstract class Mixin_FreezeSkyTickDelta {
         return this.isClient && PolyTimeClient.getShouldOverride() ? 0.0F : tickDelta;
     }
 }
-*///?} else {
-import net.minecraft.SharedConstants;
-import org.spongepowered.asm.mixin.Mixin;
-
-@Mixin(SharedConstants.class)
-public class Mixin_FreezeSkyTickDelta {}
-//?}
+*///?}

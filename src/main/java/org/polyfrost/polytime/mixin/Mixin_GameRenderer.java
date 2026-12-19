@@ -2,11 +2,9 @@ package org.polyfrost.polytime.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-//? if > 1.8.9 {
+//? if > 1.8.9
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
-//?} else
-//import net.minecraft.client.render.GameRenderer;
 import org.polyfrost.polytime.client.PolyTimeClient;
 import org.spongepowered.asm.mixin.Mixin;
 
