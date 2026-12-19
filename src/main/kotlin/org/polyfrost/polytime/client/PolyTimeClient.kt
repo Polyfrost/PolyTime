@@ -1,6 +1,5 @@
 package org.polyfrost.polytime.client
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import org.polyfrost.polytime.client.realtime.RealTimeHandler
 import org.polyfrost.polytime.realTimeToGameTime
 
@@ -24,14 +23,15 @@ object PolyTimeClient {
         get() = overriding && PolyTimeConfig.isEnabled
 
     @JvmStatic
-    fun overriding(original: Operation<Void>, vararg args: Any?) {
+    fun beginOverride(): Boolean {
         val previous = overriding
         overriding = true
-        try {
-            original.call(*args)
-        } finally {
-            overriding = previous
-        }
+        return previous
+    }
+
+    @JvmStatic
+    fun endOverride(previous: Boolean) {
+        overriding = previous
     }
 
     @JvmStatic
