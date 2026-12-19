@@ -11,7 +11,12 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "me.flashyreese.mods.nuit.SkyboxManager", remap = false)
 public class Mixin_NuitSkyboxManager {
     @WrapMethod(method = "tick", require = 0)
-    private void polytime$scopeTick(ClientLevel level, Operation<Void> original) {
-        PolyTimeClient.overriding(original, level);
+    private void polytime$inline$scopeTick(ClientLevel level, Operation<Void> original) {
+        boolean previous = PolyTimeClient.beginOverride();
+        try {
+            original.call(level);
+        } finally {
+            PolyTimeClient.endOverride(previous);
+        }
     }
 }

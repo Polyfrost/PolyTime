@@ -12,25 +12,45 @@ import org.spongepowered.asm.mixin.Mixin;
 public class Mixin_GameRenderer {
     //? if >= 26.3 {
     @WrapMethod(method = "render")
-    private void polytime$scopeRender(Operation<Void> original) {
-        PolyTimeClient.overriding(original);
+    private void polytime$inline$scopeRender(Operation<Void> original) {
+        boolean previous = PolyTimeClient.beginOverride();
+        try {
+            original.call();
+        } finally {
+            PolyTimeClient.endOverride(previous);
+        }
     }
     //?} elif > 1.8.9 {
     /*@WrapMethod(method = "render")
-    private void polytime$scopeRender(DeltaTracker deltaTracker, boolean advanceGameTime, Operation<Void> original) {
-        PolyTimeClient.overriding(original, deltaTracker, advanceGameTime);
+    private void polytime$inline$scopeRender(DeltaTracker deltaTracker, boolean advanceGameTime, Operation<Void> original) {
+        boolean previous = PolyTimeClient.beginOverride();
+        try {
+            original.call(deltaTracker, advanceGameTime);
+        } finally {
+            PolyTimeClient.endOverride(previous);
+        }
     }
     *///?} else {
     /*@WrapMethod(method = "render(FJ)V")
-    private void polytime$scopeRender(float tickDelta, long nanoTime, Operation<Void> original) {
-        PolyTimeClient.overriding(original, tickDelta, nanoTime);
+    private void polytime$inline$scopeRender(float tickDelta, long nanoTime, Operation<Void> original) {
+        boolean previous = PolyTimeClient.beginOverride();
+        try {
+            original.call(tickDelta, nanoTime);
+        } finally {
+            PolyTimeClient.endOverride(previous);
+        }
     }
     *///?}
 
     //? if >= 26.1 {
     @WrapMethod(method = "extract")
-    private void polytime$scopeExtract(DeltaTracker deltaTracker, boolean advanceGameTime, Operation<Void> original) {
-        PolyTimeClient.overriding(original, deltaTracker, advanceGameTime);
+    private void polytime$inline$scopeExtract(DeltaTracker deltaTracker, boolean advanceGameTime, Operation<Void> original) {
+        boolean previous = PolyTimeClient.beginOverride();
+        try {
+            original.call(deltaTracker, advanceGameTime);
+        } finally {
+            PolyTimeClient.endOverride(previous);
+        }
     }
     //?}
 }
