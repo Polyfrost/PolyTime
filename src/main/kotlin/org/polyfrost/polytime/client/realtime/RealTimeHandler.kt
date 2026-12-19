@@ -67,6 +67,7 @@ object RealTimeHandler {
 
             when {
                 sunData.isAlwaysUp -> return 6f
+
                 sunData.isAlwaysDown -> return 18f
 
                 else -> {
