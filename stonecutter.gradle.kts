@@ -9,5 +9,4 @@ polyfrost {
     replacements {
         legacyNames()
     }
-    format { ratchetFrom = "origin/main" }
 }
