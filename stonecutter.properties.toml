@@ -6,6 +6,7 @@ deps.suncalc = "3.11"
 
 publish.modrinth = "m3kNp1iP"
 publish.curseforge = "1148000"
+publish.github = "Polyfrost/PolyTime"
 
 ["1.8.9"]
 deps.osl = "0.21.0"
