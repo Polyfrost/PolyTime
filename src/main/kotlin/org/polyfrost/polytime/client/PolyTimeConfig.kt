@@ -1,6 +1,5 @@
 package org.polyfrost.polytime.client
 
-import androidx.compose.runtime.mutableIntStateOf
 import com.mojang.blaze3d.platform.InputConstants
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Property
@@ -62,14 +61,8 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     )
     private var displayTime = 0
 
-    private val displayTimeState = mutableIntStateOf(0)
-
     internal val showRawTicks: Boolean
-        get() {
-            // Observe the selected format so the number field refreshes immediately.
-            displayTimeState.intValue
-            return displayTime == 1
-        }
+        get() = displayTime == 1
 
     @Slider(
         title = "Time",
@@ -79,7 +72,8 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     )
     var time = 12f
 
-    @RadioButton(
+    // A radio button would apply a preset as soon as controller or keyboard focus reached it.
+    @Dropdown(
         title = "Presets",
         options = ["Sunrise", "Day", "Sunset", "Night"],
     )
@@ -140,8 +134,8 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
             false
         }
 
-        addCallback<Int>("displayTime") { format ->
-            displayTimeState.intValue = format
+        addCallback<Int>("displayTime") {
+            refreshOptions("time")
             false
         }
 
