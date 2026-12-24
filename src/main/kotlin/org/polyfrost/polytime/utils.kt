@@ -1,6 +1,7 @@
 package org.polyfrost.polytime
 
 import java.util.*
+import kotlin.math.roundToLong
 
 val irlTime: Float
     get() {
@@ -25,7 +26,12 @@ fun Float.isWithinPeriod(periodStart: Float, periodEnd: Float): Boolean {
 }
 
 fun Float.realTimeToGameTime(): Long {
-    return (this * 1_000L).toLong() + 18_000L
+    return (this * 1_000f).roundToLong() + 18_000L
+}
+
+fun Float.toClockTime(): String {
+    val seconds = (this * 3_600f).roundToLong() % 86_400L
+    return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3_600, seconds / 60 % 60, seconds % 60)
 }
 
 fun map(x: Float, inMin: Float, inMax: Float, outMin: Float, outMax: Float): Float {

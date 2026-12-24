@@ -3,16 +3,22 @@ package org.polyfrost.polytime.client
 import com.mojang.blaze3d.platform.InputConstants
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Property
+import org.polyfrost.oneconfig.api.config.v1.ValueFormatter
 import org.polyfrost.oneconfig.api.config.v1.annotations.Checkbox
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
+import org.polyfrost.oneconfig.api.config.v1.annotations.RadioButton
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
+import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
+import org.polyfrost.oneconfig.api.ui.v1.OptionWidgets
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.polytime.PolyTimeConstants
 import org.polyfrost.polytime.client.realtime.RealTimeHandler
+import org.polyfrost.polytime.realTimeToGameTime
+import org.polyfrost.polytime.toClockTime
 import java.util.function.Consumer
 
 object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime/polytime_dark.svg", PolyTimeConstants.NAME, Category.QOL) {
@@ -49,11 +55,29 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     val moonPhaseOverride: Int
         get() = if (irlLunarPhases) RealTimeHandler.currentLunarPhase else moonPhase - 1
 
+    @RadioButton(
+        title = "Display time",
+        options = ["Clock", "Ticks"],
+    )
+    private var displayTime = 0
+
+    internal val showRawTicks: Boolean
+        get() = displayTime == 1
+
     @Slider(
         title = "Time",
-        min = 0f, max = 24f, step = 0.5f
+        description = "Type a time in hours, like 13.5 for 13:30.",
+        min = 0f, max = 24f, step = 0.05f,
+        formatter = MinecraftTimeFormatter::class
     )
     var time = 12f
+
+    // A radio button would apply a preset as soon as controller or keyboard focus reached it.
+    @Dropdown(
+        title = "Presets",
+        options = ["Sunrise", "Day", "Sunset", "Night"],
+    )
+    private var presets = -1
 
     @Checkbox(
         title = "Fast Time",
@@ -96,6 +120,8 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
         addDependency("time", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("time", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("presets", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("presets", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastTime", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastSpeed", "fastTime")
 
@@ -107,5 +133,38 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
             if (enabled) RealTimeHandler.populateTime()
             false
         }
+
+        addCallback<Int>("displayTime") {
+            refreshOptions("time")
+            false
+        }
+
+        addCallback<Int>("presets") { preset ->
+            val hours = when (preset) {
+                0 -> 5.44f
+                1 -> 9.02f
+                2 -> 18.88f
+                3 -> 20.81f
+                else -> null
+            }
+            if (hours != null) {
+                getProperty("time").setAs(hours)
+                refreshOptions("time", "presets")
+            }
+            // Treat presets as actions, allowing the same preset to be selected again.
+            true
+        }
+    }
+
+    @OptIn(ExperimentalOneConfigUiApi::class)
+    private fun refreshOptions(vararg options: String) {
+        options.forEach { OptionWidgets.refresh(getProperty(it)) }
+    }
+}
+
+class MinecraftTimeFormatter : ValueFormatter {
+    override fun format(value: Number): String {
+        val hours = value.toFloat()
+        return if (PolyTimeConfig.showRawTicks) (hours.realTimeToGameTime() % 24_000L).toString() else hours.toClockTime()
     }
 }
