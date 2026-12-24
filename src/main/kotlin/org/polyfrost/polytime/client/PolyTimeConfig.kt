@@ -13,12 +13,13 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
+import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
+import org.polyfrost.oneconfig.api.ui.v1.OptionWidgets
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.polytime.PolyTimeConstants
 import org.polyfrost.polytime.client.realtime.RealTimeHandler
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import org.polyfrost.polytime.realTimeToGameTime
+import org.polyfrost.polytime.toClockTime
 import java.util.function.Consumer
 
 object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime/polytime_dark.svg", PolyTimeConstants.NAME, Category.QOL) {
@@ -57,7 +58,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     @RadioButton(
         title = "Display time",
-        options = ["HH:MM:SS", "-1300-22700"],
+        options = ["Clock", "Ticks"],
     )
     private var displayTime = 0
 
@@ -72,18 +73,15 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     @Slider(
         title = "Time",
-        description = "Drag in 30-tick steps from -1300 to 22700",
-        min = -1300f, max = 22700f, step = 30f,
+        description = "Type a time in hours, like 13.5 for 13:30.",
+        min = 0f, max = 24f, step = 0.05f,
         formatter = MinecraftTimeFormatter::class
     )
-    var time = -1300f
-        set(value) {
-            field = Math.round(value.coerceIn(-1300f, 22700f)).toFloat()
-        }
+    var time = 12f
 
     @RadioButton(
-        title = "PRESETS",
-        options = ["SUNRISE", "DAY", "SUNSET", "NIGHT"],
+        title = "Presets",
+        options = ["Sunrise", "Day", "Sunset", "Night"],
     )
     private var presets = -1
 
@@ -121,7 +119,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     init {
         eventHandler { _: TickEvent.End ->
-            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 0.02f).coerceIn(-1300f, 22700f)
+            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
         }
 
         addDependency("moonPhase", "IRL Lunar Phase") { if (irlLunarPhases) Property.Display.DISABLED else Property.Display.SHOWN }
@@ -148,32 +146,31 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         }
 
         addCallback<Int>("presets") { preset ->
-            val ticks = when (preset) {
-                0 -> -560f
-                1 -> 3020f
-                2 -> 12880f
-                3 -> 14810f
+            val hours = when (preset) {
+                0 -> 5.44f
+                1 -> 9.02f
+                2 -> 18.88f
+                3 -> 20.81f
                 else -> null
             }
-            if (ticks != null) getProperty("time").setAs(ticks)
+            if (hours != null) {
+                getProperty("time").setAs(hours)
+                refreshOptions("time", "presets")
+            }
             // Treat presets as actions, allowing the same preset to be selected again.
             true
         }
     }
+
+    @OptIn(ExperimentalOneConfigUiApi::class)
+    private fun refreshOptions(vararg options: String) {
+        options.forEach { OptionWidgets.refresh(getProperty(it)) }
+    }
 }
 
-/** Displays the Minecraft day clock while keeping the underlying slider value in ticks. */
 class MinecraftTimeFormatter : ValueFormatter {
     override fun format(value: Number): String {
-        if (PolyTimeConfig.showRawTicks) return Math.round(value.toDouble()).toString()
-
-        // Minecraft tick zero is 06:00, and one full day is 24,000 ticks.
-        val ticks = Math.floorMod(Math.round(value.toDouble()) + 6000L, 24000L)
-        val seconds = ticks * 86400L / 24000L
-        return LocalTime.ofSecondOfDay(seconds).format(CLOCK_FORMAT)
-    }
-
-    companion object {
-        private val CLOCK_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
+        val hours = value.toFloat()
+        return if (PolyTimeConfig.showRawTicks) (hours.realTimeToGameTime() % 24_000L).toString() else hours.toClockTime()
     }
 }
