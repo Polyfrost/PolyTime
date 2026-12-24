@@ -1,3 +1,9 @@
+## 1.4.0
+- Added time presets: sunrise, day, sunset and night
+- The time slider now moves in smaller steps, so you can reach almost any time of day
+- The time now shows as a clock, or as Minecraft ticks if you prefer
+- Fixed the sun flickering on 1.21.11 and newer
+
 ## 1.3.6
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
