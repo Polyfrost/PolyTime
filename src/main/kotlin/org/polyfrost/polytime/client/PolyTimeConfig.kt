@@ -83,6 +83,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         title = "Presets",
         options = ["Sunrise", "Day", "Sunset", "Night"],
     )
+    @Suppress("UnusedPrivateProperty") // OneConfig reads and writes it through its option
     private var presets = -1
 
     @Checkbox(
