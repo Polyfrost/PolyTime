@@ -1,19 +1,9 @@
 {
     "required": true,
-    "compatibilityLevel": "JAVA_8",
-    "minVersion": "0.7",
+    "compatibilityLevel": "${java}",
+    "minVersion": "0.8",
     "package": "org.polyfrost.polytime.mixin",
-    "refmap": "mixins.polytime.refmap.json",
     "verbose": true,
-    "client": [
-        "Mixin_ClientClockManager",
-        "Mixin_ClientLevel",
-        "Mixin_ClientLevelData",
-        "Mixin_FixMoonPhases",
-        "Mixin_FreezeSkyTickDelta",
-        "Mixin_GameRenderer",
-        "Mixin_NuitSkyboxManager"
-    ],
     "injectors": {
         "defaultRequire": 1
     }

@@ -1,9 +1,7 @@
 package org.polyfrost.polytime.client
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation
-//? if >= 1.21.11 {
+//? if >= 1.21.11
 import net.minecraft.client.Minecraft
-//?}
 import org.polyfrost.polytime.client.realtime.RealTimeHandler
 import org.polyfrost.polytime.realTimeToGameTime
 
@@ -21,29 +19,33 @@ object PolyTimeClient {
     const val NO_TIME = -1L
 
     private var overriding = false
+    private var cachesFlipped = false
 
     @JvmStatic
     val shouldOverride: Boolean
         get() = overriding && PolyTimeConfig.isEnabled
 
     @JvmStatic
-    fun overriding(original: Operation<Void>, vararg args: Any?) {
+    fun beginOverride(): Boolean {
         val previous = overriding
-        val flips = !previous && PolyTimeConfig.isEnabled
         overriding = true
-        if (flips) invalidateTimeCaches()
-        try {
-            original.call(*args)
-        } finally {
-            overriding = previous
-            if (flips) invalidateTimeCaches()
+        if (!previous) {
+            // remembered because the mod can be toggled before the scope ends
+            cachesFlipped = PolyTimeConfig.isEnabled
+            if (cachesFlipped) invalidateTimeCaches()
         }
+        return previous
+    }
+
+    @JvmStatic
+    fun endOverride(previous: Boolean) {
+        overriding = previous
+        if (!previous && cachesFlipped) invalidateTimeCaches()
     }
 
     private fun invalidateTimeCaches() {
-        //? if >= 1.21.11 {
+        //? if >= 1.21.11
         Minecraft.getInstance().level?.environmentAttributes()?.invalidateTickCache()
-        //?}
     }
 
     @JvmStatic

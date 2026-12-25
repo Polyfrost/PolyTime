@@ -33,16 +33,20 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     @Switch(
         title = "Enabled",
-    ) @JvmStatic var isEnabled = false
+    )
+    @JvmStatic
+    var isEnabled = false
 
     @Checkbox(
         title = "Use IRL time",
-    ) @JvmStatic
+    )
+    @JvmStatic
     var isIrlTime = false
 
     @Checkbox(
         title = "Use IRL lunar phase",
-    ) @JvmStatic
+    )
+    @JvmStatic
     var irlLunarPhases = false
 
     @Dropdown(
@@ -67,7 +71,9 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     @Slider(
         title = "Time",
         description = "Type a time in hours, like 13.5 for 13:30.",
-        min = 0f, max = 24f, step = 0.05f,
+        min = 0f,
+        max = 24f,
+        step = 0.05f,
         formatter = MinecraftTimeFormatter::class
     )
     var time = 12f
@@ -77,6 +83,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         title = "Presets",
         options = ["Sunrise", "Day", "Sunset", "Night"],
     )
+    @Suppress("UnusedPrivateProperty") // OneConfig reads and writes it through its option
     private var presets = -1
 
     @Checkbox(
@@ -86,7 +93,9 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     @Slider(
         title = "Speed",
-        min = 0.1f, max = 100f, step = 0.1f
+        min = 0.1f,
+        max = 100f,
+        step = 0.1f
     )
     var fastSpeed = 10f
 
@@ -105,7 +114,9 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
     @Slider(
         title = "Key Bind Speed",
         description = "In-game hours per second while a key bind is held.",
-        min = 0.1f, max = 12f, step = 0.1f
+        min = 0.1f,
+        max = 12f,
+        step = 0.1f
     )
     var keybindSpeed = 1f
 
@@ -156,6 +167,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         }
     }
 
+    // OneConfig has no stable way to redraw an option after another one changed it
     @OptIn(ExperimentalOneConfigUiApi::class)
     private fun refreshOptions(vararg options: String) {
         options.forEach { OptionWidgets.refresh(getProperty(it)) }
