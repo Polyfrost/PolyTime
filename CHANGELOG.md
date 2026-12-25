@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated to OneConfig 1.12.1
 - Raised the minimum Fabric Loader version to 0.19.5
 
+### Fixed
+
+- Fixed IRL time showing the wrong time of day at night and jumping at solar midnight where that is before 0:00
+- Fixed IRL time not working on days without a sunset or solar midnight, such as during polar day and night
+
 ## [1.4.0] - 2026-12-24
 
 ### Added
