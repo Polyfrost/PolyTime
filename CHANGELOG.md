@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed IRL time showing the wrong time of day at night and jumping at solar midnight where that is before 0:00
 - Fixed IRL time not working on days without a sunset or solar midnight, such as during polar day and night
+- Fixed a rare crash when leaving a singleplayer world on 1.8.9
 
 ## [1.4.0] - 2026-12-24
 
