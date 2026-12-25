@@ -166,6 +166,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         }
     }
 
+    // OneConfig has no stable way to redraw an option after another one changed it
     @OptIn(ExperimentalOneConfigUiApi::class)
     private fun refreshOptions(vararg options: String) {
         options.forEach { OptionWidgets.refresh(getProperty(it)) }
