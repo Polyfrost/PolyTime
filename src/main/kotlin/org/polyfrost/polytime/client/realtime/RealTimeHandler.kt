@@ -3,6 +3,7 @@ package org.polyfrost.polytime.client.realtime
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications
+import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.utils.v1.JsonUtils
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import org.polyfrost.polytime.client.PolyTimeConfig
@@ -156,7 +157,7 @@ object RealTimeHandler {
             Minecraft.getInstance().execute {
                 Notifications.error(
                     "PolyTime",
-                    "Couldn't get your location for IRL time. Using server time until it works, retrying every ${TIME_UPDATE_RETRY_INTERVAL_MS / 1000}s."
+                    Platform.i18n().translateString("polytime.notification.location_failed", TIME_UPDATE_RETRY_INTERVAL_MS / 1000)
                 )
             }
         }
