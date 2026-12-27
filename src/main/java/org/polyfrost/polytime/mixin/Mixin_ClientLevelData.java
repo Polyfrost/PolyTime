@@ -20,8 +20,11 @@ public class Mixin_ClientLevelData {
     @SuppressWarnings("ReferenceEquality")
     ^///?}
     private long polytime$overrideDayTime(long ticks) {
-        //? if = 1.8.9
-        //if (Minecraft.getInstance().level == null || Minecraft.getInstance().level.getData() != (Object) this) return ticks;
+        //? if = 1.8.9 {
+        /^// the server thread gets here too, and the client can leave the world in between
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level.getData() != (Object) this) return ticks;
+        ^///?}
         return PolyTimeClient.getShouldOverride() ? PolyTimeClient.adjustTicks(ticks) : ticks;
     }
 }

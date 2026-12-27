@@ -7,11 +7,8 @@ import org.polyfrost.oneconfig.utils.v1.JsonUtils
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import org.polyfrost.polytime.client.PolyTimeConfig
 import org.polyfrost.polytime.irlTime
-import org.polyfrost.polytime.isWithinPeriod
-import org.polyfrost.polytime.map
 import org.shredzone.commons.suncalc.MoonIllumination
 import org.shredzone.commons.suncalc.MoonPhase
-import org.shredzone.commons.suncalc.SunTimes
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Calendar
@@ -65,34 +62,7 @@ object RealTimeHandler {
                 populateTime() // keep using yesterday's data until the refresh lands
             }
 
-            when {
-                sunData.isAlwaysUp -> return 6f
-
-                sunData.isAlwaysDown -> return 18f
-
-                else -> {
-                    fun Float.calculateMappedTime(periodStart: Float, periodEnd: Float, gameStart: Float, gameEnd: Float): Float {
-                        var current = this
-                        var periodEndWrapped = periodEnd
-                        var gameEndWrapped = gameEnd
-                        if (periodEndWrapped < periodStart || gameEndWrapped < gameStart) {
-                            periodEndWrapped += 24f
-                            gameEndWrapped += 24f
-                            if (current < periodStart) current += 24f
-                        }
-
-                        return map(current, periodStart, periodEndWrapped, gameStart, gameEndWrapped)
-                    }
-
-                    val irlTime = irlTime
-                    return when {
-                        irlTime.isWithinPeriod(sunData.sunrise, sunData.noon) -> irlTime.calculateMappedTime(sunData.sunrise, sunData.noon, 5f, 12f)
-                        irlTime.isWithinPeriod(sunData.noon, sunData.sunset) -> irlTime.calculateMappedTime(sunData.noon, sunData.sunset, 12f, 19f)
-                        irlTime.isWithinPeriod(sunData.sunset, sunData.nadir) -> irlTime.calculateMappedTime(sunData.sunset, sunData.nadir, 19f, 0f)
-                        else -> irlTime.calculateMappedTime(sunData.nadir, sunData.sunrise, 0f, 5f)
-                    }
-                }
-            }
+            return sunData.toGameHour(irlTime)
         }
 
     fun initialize() {
@@ -126,13 +96,8 @@ object RealTimeHandler {
 
         try {
             val (longitude, latitude) = obtainLongitudeLatitude() ?: return
-            val times = SunTimes.compute()
-                .at(latitude, longitude)
-                .today()
-                .oneDay()
-                .timezone(Calendar.getInstance().timeZone)
-                .execute()
-            val data = RealTimeData.from(times) ?: return logger.error("Failed to obtain real-time data")
+            val data = RealTimeData.at(latitude, longitude, LocalDate.now(), ZoneId.systemDefault())
+                ?: return logger.error("Failed to obtain real-time data")
             sunDataExpiresAt = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             sunData = data
             nextTimeUpdateAttempt = 0L
