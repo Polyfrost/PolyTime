@@ -146,7 +146,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         addDependency("keybindSpeed", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addCallback<Boolean>("isIrlTime") { enabled ->
-            if (enabled) RealTimeHandler.populateTime()
+            if (enabled && isEnabled) RealTimeHandler.populateTime()
             false
         }
 
