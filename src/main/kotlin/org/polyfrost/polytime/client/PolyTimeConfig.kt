@@ -124,7 +124,7 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     init {
         eventHandler { _: TickEvent.End ->
-            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
+            if (timeDirection != 0 && isEnabled && !isIrlTime && !fastTime) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
         }
 
         disableAllUnless("isEnabled")
