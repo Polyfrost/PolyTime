@@ -124,9 +124,10 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
 
     init {
         eventHandler { _: TickEvent.End ->
-            if (timeDirection != 0) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
+            if (timeDirection != 0 && isEnabled && !isIrlTime && !fastTime) time = (time + timeDirection * keybindSpeed / 20f).coerceIn(0f, 24f)
         }
 
+        disableAllUnless("isEnabled")
         addDependency("moonPhase", "IRL Lunar Phase") { if (irlLunarPhases) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addDependency("time", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
@@ -135,13 +136,17 @@ object PolyTimeConfig : Config("${PolyTimeConstants.ID}.json", "/assets/polytime
         addDependency("presets", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastTime", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("fastSpeed", "fastTime")
+        addDependency("fastSpeed", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addDependency("forwardKeyBind", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("backwardKeybind", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
         addDependency("keybindSpeed", "IRL Time") { if (isIrlTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("forwardKeyBind", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("backwardKeybind", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
+        addDependency("keybindSpeed", "Fast Time") { if (fastTime) Property.Display.DISABLED else Property.Display.SHOWN }
 
         addCallback<Boolean>("isIrlTime") { enabled ->
-            if (enabled) RealTimeHandler.populateTime()
+            if (enabled && isEnabled) RealTimeHandler.populateTime()
             false
         }
 

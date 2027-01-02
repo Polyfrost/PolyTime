@@ -66,7 +66,7 @@ object RealTimeHandler {
         }
 
     fun initialize() {
-        if (!PolyTimeConfig.isIrlTime) {
+        if (!PolyTimeConfig.isEnabled || !PolyTimeConfig.isIrlTime) {
             return
         }
 
